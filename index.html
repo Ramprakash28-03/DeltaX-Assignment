@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeadDrive - HSR Motors Lead Management</title>
+    <!-- Google Fonts (Roboto) -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" integrity="sha512-c42qTSw/wPZ3/5LBzD+Bw5f7bSF2oxou6wEb+I/lqeaKV5FDIfMvvRp772y4jcJLKuGUOpbJMdg/BTl50fJYAw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header animate__animated animate__fadeInDown">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h3 mb-0">LeadDrive 🚗</h1>
+                <p class="mb-0 small">HSR Motors Lead Management</p>
+            </div>
+            <div>
+                <span class="text-light">Welcome, Sales Team</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar animate__animated animate__slideInLeft">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <button class="nav-link btn btn-link text-dark" onclick="showScreen('leads')">📋 Lead Listing</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link btn btn-link text-dark" onclick="showScreen('details')">👤 Lead Details</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link btn btn-link text-dark" onclick="showScreen('management')">⚙️ Lead Management</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link btn btn-link text-dark" onclick="showScreen('dashboard')">📊 Dashboard</button>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Screen 1: Lead Listing -->
+        <section id="leads" class="screen active animate__animated animate__fadeIn">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h4">Lead Listing</h2>
+                <div class="d-flex gap-2">
+                    <input type="text" class="form-control" placeholder="Search by name/phone..." id="searchInput" onkeyup="debounce(filterLeads, 300)">
+                    <select class="form-select w-auto" id="statusFilter" onchange="filterLeads()">
+                        <option value="">All Status</option>
+                        <option value="New">New</option>
+                        <option value="Contacted">Contacted</option>
+                        <option value="Not Interested">Not Interested</option>
+                        <option value="Qualified">Qualified</option>
+                        <option value="Deal Closed">Deal Closed</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                    <th>Source</th>
+                                    <th>Status</th>
+                                    <th>Last Contact</th>
+                                    <th>Priority</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leadsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer d-flex justify-content-between">
+                    <small id="leadsCount">Loading leads...</small>
+                    <button class="btn btn-primary btn-sm" onclick="addNewLead()">+ Add New Lead</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen 2: Lead Details -->
+        <section id="details" class="screen">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h4">Lead Details: <span id="detailName"></span></h2>
+                <button class="btn btn-outline-secondary" onclick="showScreen('leads')">Back to List</button>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">Lead Information</div>
+                        <div class="card-body">
+                            <p><strong>Phone:</strong> <span id="detailPhone"></span></p>
+                            <p><strong>Email:</strong> <span id="detailEmail"></span></p>
+                            <p><strong>Source:</strong> <span id="detailSource"></span></p>
+                            <p><strong>Budget:</strong> <span id="detailBudget"></span></p>
+                            <p><strong>Car Preference:</strong> <span id="detailCarPref"></span></p>
+                            <p><strong>Priority:</strong> <span id="detailPriority"></span></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">Actions</div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Status:</label>
+                                <select class="form-select" id="detailStatus" onchange="updateStatus(this.value)">
+                                    <option value="New">New</option>
+                                    <option value="Contacted">Contacted</option>
+                                    <option value="Not Interested">Not Interested</option>
+                                    <option value="Qualified">Qualified</option>
+                                    <option value="Deal Closed">Deal Closed</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Notes:</label>
+                                <textarea class="form-control" id="detailNotes" rows="4" placeholder="Add notes..."></textarea>
+                                <button class="btn btn-primary mt-2" onclick="saveNotes()">Save Notes</button>
+                            </div>
+                            <button class="btn btn-warning w-100" onclick="scheduleReminder()">📅 Schedule Follow-Up</button>
+                            <button class="btn btn-info w-100 mt-2" onclick="showScreen('management')">Manage Lead</button>
+                        </div>
+                    </div>
+                    <div class="card mt-3">
+                        <div class="card-header">Communication History</div>
+                        <div class="card-body">
+                            <ul class="list-unstyled" id="commHistory"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen 3: Lead Management -->
+        <section id="management" class="screen">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h4">Lead Management: <span id="manageName"></span></h2>
+                <button class="btn btn-outline-secondary" onclick="showScreen('details')">Back to Details</button>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <form id="managementForm">
+                        <div class="mb-3">
+                            <label class="form-label">Status Update:</label>
+                            <select class="form-select" id="manageStatus" onchange="applyStatus()">
+                                <option value="Qualified">Qualified</option>
+                                <option value="Deal Closed">Deal Closed</option>
+                            </select>
+                            <button type="button" class="btn btn-primary mt-2" onclick="applyStatus()">Apply Status</button>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Assign To:</label>
+                            <select class="form-select" id="assignTo">
+                                <option value="rep1">Sales Rep 1</option>
+                                <option value="rep2">Sales Rep 2</option>
+                            </select>
+                            <button type="button" class="btn btn-primary mt-2" onclick="assignLead()">Assign</button>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Follow-Up Date:</label>
+                            <input type="date" class="form-control" id="followUpDate">
+                            <button type="button" class="btn btn-warning mt-2" onclick="setReminder()">Set Reminder</button>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Log Activity:</label>
+                            <select class="form-select mb-2" id="activityType">
+                                <option value="Call">Call</option>
+                                <option value="Email">Email</option>
+                                <option value="Meeting">Meeting</option>
+                            </select>
+                            <textarea class="form-control" id="activityNotes" rows="3" placeholder="Activity notes..."></textarea>
+                            <button type="button" class="btn btn-success mt-2" onclick="logActivity()">Log Activity</button>
+                        </div>
+                    </form>
+                    <div class="mt-4">
+                        <h6>Activity History</h6>
+                        <ul class="list-unstyled" id="activityHistory"></ul>
+                    </div>
+                    <button class="btn btn-outline-danger mt-3" onclick="mergeDuplicate()">Merge Duplicate Lead</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen 4: Dashboard -->
+        <section id="dashboard" class="screen">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h4">Dashboard</h2>
+                <select class="form-select w-auto" id="dateFilter" onchange="updateDashboard()">
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                </select>
+            </div>
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-center bg-primary text-white animate__animated animate__pulse">
+                        <div class="card-body">
+                            <h3 id="totalLeads">150</h3>
+                            <p>Total Leads</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center bg-success text-white animate__animated animate__pulse">
+                        <div class="card-body">
+                            <h3 id="newLeads">45</h3>
+                            <p>New Leads</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center bg-info text-white animate__animated animate__pulse">
+                        <div class="card-body">
+                            <h3 id="convertedLeads">12</h3>
+                            <p>Converted</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center bg-danger text-white animate__animated animate__pulse">
+                        <div class="card-body">
+                            <h3 id="lostLeads">20</h3>
+                            <p>Lost</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">Lead Sources</div>
+                        <div class="card-body">
+                            <canvas id="sourceChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">Status Breakdown</div>
+                        <div class="card-body">
+                            <canvas id="statusChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary mt-3" onclick="exportReport()">Export Report as CSV</button>
+        </section>
+
+        <!-- Toast Notification -->
+        <div class="toast hide" id="toastNotification" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <strong class="me-auto">Notification</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="toastMessage"></div>
+        </div>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" integrity="sha384-JW0v1A8TfJ82izxG3q+0+U4kN4rH4W0X6jN1O2b6jZ6Y6Z7jZ8jZ9jZ0jZ1jZ2j" crossorigin="anonymous"></script>
+    <!-- Custom JS -->
+    <script src="script.js"></script>
+</body>
+</html>
